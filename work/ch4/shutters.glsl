@@ -1,0 +1,76 @@
+// 3. A contact print. The moving person appears in the gaps left between syllables.
+float stepink(float v){return floor(v)+sm(.0,.47,fract(v));}
+vec3 registration(vec2 p){
+ float u=A-64.;
+ float rise=ease(63.9,68.6);
+ float open=ease(66.1,74.);
+ float flip=ease(70.,79.1);
+ float sweep=ease(76.,85.);
+ float quiet=ease(87.67,94.4);
+ float pinch=ease(91.8,96.2);
+ float bounce=attack0(mod(A,2.),.122,2.26);
+ float bass=.78*drum+.22*press;
+ float tilt=-.17-.12*sin(.296*u)+.431*sweep-.28*quiet;
+ vec2 q=rot(p,tilt);
+ float n=2.05+1.18*rise+.79*open-.62*sweep-1.47*quiet;
+ float drift=.121*run+.25*stepink(u/2.)-.09*quiet;
+ float strip=q.x*n-drift;
+ float j=floor(strip+.5);
+ float xc=(j+drift)/n;
+ float x=q.x-xc;
+ float s=mod(j,2.)<1.?1.:-1.;
+ float rand=h(vec2(j+6.7,12.81));
+ float loc=.24*sin(3.62*xc-.16*u)+.18*sin(-2.74*xc-.24*u);
+ float mid0=loc*(.4+.72*open)+.032*sin(6.*xc+u*.85);
+ float altitude=.11+.079*rand+.16*rise+.31*sweep-.27*quiet+.092*bass;
+ float h0=mid0+s*(.114+.041*strike+.054*bounce)+.06*(rand-.5);
+ float y=q.y-h0;
+ // Sliding masks. The black and the white half-frames share a hinge.
+ float raw=abs(y)-altitude+.007*cut;
+ float mat=torn(raw,.023);
+ float blade=abs(x*n)-.494;
+ float gap=inky(blade/n);
+ float split=sm(-.004,.003,q.y-.11*sin(2.73*q.x+.24*u)-.061*cut);
+ float inv=sm(.13,.87,.5+.66*s*(-1.+2.*flip))*(1.-quiet);
+ float paper01=mix(split,inv,gap*mat*rise);
+ float top=sm(.15,.61,rand);
+ float ly0=sin(2.4*q.x-.29*u);
+ vec3 c=mix(graphite(p),snow(p),paper01);
+ vec3 ink=mix(paper,K,paper01);
+ float frame0=sm(-.01,.031,abs(raw))*sm(.22,.018,abs(raw));
+ float staff=relief(q.y-.066*ly0+.013*u,99.,.165,1.12);
+ c=mix(c,ink,staff*frame0*(.32+.47*top));
+ float ribs=sm(.077,.001,abs(x-.39/n))*sm(.13,-.02,raw);
+ c=mix(c,ink,hatch((x+.001*u),149.,.112,1.17)*ribs*.46);
+ c=mix(c,ink,scurf(p)*sm(.083,.003,abs(raw))*.88);
+ float line0=abs(x*n)-.5;
+ c=mix(c,foil(p),line(line0/n,.00129)*sm(.13,-.041,raw)*rise*.89);
+ c=mix(c,foil(p),line(raw,.00128)*rise*gap);
+ c=mix(c,ink,rule4(q,vec2(xc-.093/n,h0-altitude-.016),vec2(xc+.093/n,h0-altitude-.016),.0029)*rise);
+ // A movement retained in adjacent exposures. The two imprints are 0.85 beats apart.
+ float sheet=s>0.?0.:1.;
+ float d0=sm(1.23,.09,abs(xc));
+ float check=sm(-.22,.4,cos(.298*u+1.78*xc));
+ float size=min(.238/n*3.66,.085+.113*d0+.057*top+.007*bass);
+ float yA=mid0-.31*size+s*(.11*cos(.4*u+.36*j)+.063*press);
+ vec2 body=vec2(x,q.y-yA);
+ float show=ease(65.4+1.63*(1.-d0),70.9)*ease(94.5,88.3);
+ float silent=sm(.33,.66,rand)*sm(.0,.63,check);
+ c=impression(c,rot(body,-.15+tilt*.27),sheet,size,ink,c,show*(.61+.39*gap)*(.92-.5*silent));
+ float ar=ga((q.y-.08*sin(4.6*q.x-.29*u))*8.);
+ c=mix(c,ink,speckles(p,.87)*ar*.52);
+ float wire=q.y-.072*sin(4.6*q.x-.29*u)-.052*ly0+.092*quiet;
+ c=twine(c,q,wire,.00136+.00063*drum,.8);
+ float core0=.135+.159*rise-.19*open;
+ float bird=ease(71.,67.)+ease(86.,90.47);
+ float split0=sm(.1,.86,snap)*.023*rise;
+ vec2 wing=q-vec2(.0,.108-.17*rise);
+ wing.y+=split0*s;
+ float roll=.05+.39*sin(.264*u);
+ c=swift(c,wing,.68-.36*rise+.31*quiet,roll,92.+.92*u,ink,c,foil(q),bird*(1.-pinch));
+ float z=length(wing)-.022-.033*bass;
+ c=mix(c,K,inky(z)*pinch);
+ c=ringNote(c,wing,A,.58*quiet,.24);
+ c=mix(c,foil(q),ember(wing,.008+.014*bass)*quiet);
+ return c;
+}

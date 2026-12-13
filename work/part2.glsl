@@ -1,0 +1,280 @@
+// V. The first impression. The engraved arc is printed on the torn stock.
+// The two cutouts are the precursors of the positive and negative silhouettes.
+float cutting(vec2 p,float rot0,float size){
+ vec2 v=rot(p,rot0)/size;
+ float angle=sin(v.y*2.25)*.16;
+ float d=abs(v.x-angle)-.172*(1.-v.y*v.y)*(.83+.52*v.y);
+ return sm(pix/size,-pix/size,max(abs(v.y)-1.,d+grain.y*.023));
+}
+float sides(float u,float a,float s){return sm(.01,.0,abs(u-a)-s);}
+float pound(){
+ return hit(2.,2.85)+.56*hit(8.,4.)+.73*hit(9.,4.)+.58*hit(12.,2.8)+.42*hit(14.,3.)+.79*hit(16.,3.)+.52*hit(20.,3.)+.58*hit(22.,4.)+.73*hit(24.,2.)+.43*hit(28.,2.);
+}
+vec3 eclipse(vec2 p){
+ float u=br/32.;
+ float strike=pound();
+ float imprint=.47*stepper(1.91,.13)+.53*stepper(2.,.89);
+ float air=hit(2.,.61)+hit(12.,1.69)+hit(24.,1.08);
+ float sk=sm(1.97,2.08,br);
+ float scar=(.23*hit(2.,2.4)+.14*hit(16.,3.3)+.044*sw+.028*crack);
+ float shift= .073-.22*sin(u*PI)+.13*cos(1.43*u*PI)+.34*stepper(24.,9.);
+ float R= .855+.45*sm(2.,18.,br)-.43*stepper(19.,16.);
+ vec2 q=p-vec2(shift,-.026+.095*sin(t*.36));
+ q.x+=fold(q,scar);
+ float x=q.x,y=q.y;
+ float d=length(q+vec2(R,0.))-R+.008*cut+.001*grain.y;
+ float edge=.025+.163*sm(1.,19.,br)+.129*strike+.081*sin(t*.92);
+ float b=d-edge+cut*.19+.045*sin(11.*y-.87*t);
+ float w=1.-stepper(25.,7.);
+ float field=sm(-.018,.27,d)*sm(.52,.06,b);
+ vec3 c=mix(K,Pr,haze(p)*.54);
+ // The enormous limb is only outlined in the two beats before impact.
+ float g=ga(d*18.);
+ c+=vec3(.26,.21,.15)*g*sm(.3,2.,br);
+ c=mix(c,foil(p),line(d,.0009+.0018*tr));
+ c=mix(c,linen,ember(vec2(d,q.y+.03),.014+.025*tr));
+ float expose=sm(1.43*imprint+.01,1.43*imprint-.13,1.41-d+.217*cut-.15*imprint);
+ float tear=d+cut*.056-.004;
+ float face=inky(-tear)*expose;
+ vec3 tint=mix(ind,fog,.22+.21*grain.z+.17*haze(p)+.15*sin(11.*x+1.56*t));
+ c=mix(c,tint,face);
+ float groove=d+.073*sin(7.*y+.33*t+4.*x)+.031*cos(11.*y+2.15*x+.48*t)+.028*cut;
+ float fil=rul(86.*groove-t*.45,.177+.081*grain.z,pix*88.);
+ c=mix(c,ice,fil*face*sm(.04,.32,groove)*.55);
+ c=mix(c,paper,sm(-.008,.014,b)*expose);
+ c=mix(c,paper,sm(.18,.42,grain.y+bleed.z*.58)*ga(15.*b)*expose);
+ float d0=length(vec2(q.x+R-.015*cos(.3*t),q.y))-R+.0014*grain.x;
+ c=mix(c,K,inky(d0));
+ c=mix(c,foil(p),line(d0,.00083+.00048*strike)*(.51+.3*sm(.21,.02,abs(y))+.18*sin(t+2.*y)));
+ float arcs=rul((d+.009*cut)*69.+.5*t,.084,pix*75.);
+ c=mix(c,fog,arcs*ga((d+.13)*9.)*sm(-.21,.33,y+.44*sin(.54*t))*imprint*.59);
+ float y0=-.004+.061*sin(u*TAU);
+ float wave=.027+.042*strike+.028*hi;
+ float thread= y-y0+.056*sin(x*3.+t*.94)+wave*cos(6.*x+t*.67)+.016*sin(10.*x-.98*t);
+ float cord=line(thread,.00098+.0006*chime());
+ float gap=.071+.17*stepper(6.,7.)-.11*stepper(14.,5.)+.14*stepper(19.,8.)+.038*strike;
+ float height=.03+.063*stepper(2.,9.)+.031*strike+.023*stepper(21.,8.);
+ vec2 a=vec2(x-gap,thread),aa=vec2(x+gap,thread);
+ c=mix(c,foil(p),cord*sm(.18,.012,abs(thread))*imprint);
+ float impulse=sm(0.,.085,air)*imprint;
+ float phase0=.48+.61*sin(.43*t)-.49*strike;
+ c=mix(c,K,cutting(a,phase0,height)*imprint);
+ c=mix(c,linen,cutting(aa,phase0,height)*imprint);
+ c=mix(c,foil(p),ember(a+vec2(.0,height*.95),.0053+.008*strike)*imprint);
+ c=mix(c,linen,ember(aa+vec2(.0,height*.95),.005+.008*strike)*imprint);
+ // A glassy phrase leaves a small circular impression on the paper.
+ float ring1=abs(length(aa)-.238*(1.-exp(-.9*max(0.,br-8.))));
+ float ring2=abs(length(a)-.23*(1.-exp(-1.16*max(0.,br-9.))));
+ c=mix(c,leaf,line(ring1,.00098)*hit(8.,.64));
+ c=mix(c,Pr,line(ring2,.00094)*hit(9.,.59));
+ float cutdust=shoal(rot(q,.85),17.,.093,1.41)*ga(2.22*(d-.05));
+ c=mix(c,mix(ice,Pr,sm(.015,.12,b)),cutdust*(.81*air+.29*hi)*imprint);
+ return c;
+}
+// VI. An impossible tidal knot. Interleaved cuts pressed in opposite inks.
+vec3 vellum(vec2 p){
+ float u=br/32.;
+ float am=pound();
+ float cr=hit(2.,1.77);
+ float slip=stepper(1.97,.79);
+ float a=-.52+.35*slip+.62*sin(PI*(u-.11))-.32*stepper(24.,8.);
+ vec2 q=rot(p,a);
+ q.x+=fold(q,.13*cr+.058*hit(16.,2.5)+.011*crack);
+ q.x+=.45-.77*u+.044*am;
+ float x=q.x,y=q.y;
+ float z=.41*cos(x*2.48+.133*br)+.07*sin(4.11*x+.51*t);
+ float gap=y-z;
+ float tear=gap+.141*cut;
+ vec3 c=mix(paper,K,sm(-.003,.024,tear));
+ float layer=sm(.54,.05,abs(tear));
+ c=mix(c,ind,sm(.105,.007,abs(tear))*.77);
+ // The second chord unfolds alternating ink / paper fans.
+ float radius=.21+.19*slip+.039*am+.041*sin(.19*br);
+ float curl=1.41+.56*sin(.205*br)+.29*cr;
+ vec2 j=q-vec2(.0,.076*sin(.34*br));
+ float l=length(j);
+ vec2 v=rot(j,-curl*ga(.98*l)*2.23);
+ float r=length(v),th=atan(v.y,v.x);
+ float drag=.042*sin(v.x*2.43+.946*t);
+ float spine=v.y+.104*sin(v.x*4.+.25*br)-drag;
+ float wide=(.39+.61*sm(0.,.55,abs(v.x)))*(.34+.16*slip+.086*am);
+ float veins=abs(spine)-wide+cut*.03;
+ float top=step(.0,spine);
+ vec3 base=mix(mix(Pr,K,.72),mix(ice,paper,.8),top);
+ vec3 carve=mix(paper,Pr,top);
+ c=mix(c,base,inky(veins));
+ float w=spine/(wide+.03);
+ float ridges=(w*.91+.093*sin(3.51*v.x+.21*br+w*3.3)+.026*cut)*39.+.34*t;
+ float index=floor(ridges);
+ float grainA=h(vec2(index,.47));
+ float grainB=h(vec2(index,42.5));
+ float pen=.115+.165*grainB+.083*grain.z;
+ float aa=pix*(140.+154.*ga(r*1.4));
+ float sl=rul(ridges,pen,aa);
+ float fade=sm(.08,.64,grainA+sin(6.*v.x+br*.21+grainB*1.74)*.32+.15*cut);
+ float ink=sl*(.32+.68*fade)*sm(.0,-.1,veins);
+ c=mix(c,carve,ink*.98);
+ float field=sm(.29,.52,grain.y+bleed.z*.3+cut*.38);
+ c=mix(c,mix(ice,ind,top),field*ga(14.*veins)*.93);
+ float d=spine+.002*grain.y;
+ c=mix(c,foil(p),line(d,.0022+.00092*tr));
+ c=mix(c,foil(p),line(veins+.015,.0009));
+ float pend=.068+.068*sin(br*.24)+.027*am;
+ float orb=length(vec2(v.x-pend,d))-(.042+.032*am+.009*hi);
+ c=mix(c,mix(K,paper,step(spine,0.)),inky(orb));
+ c=mix(c,foil(p),line(orb,.0022));
+ float score=sm(.004,.0015,abs(d-.021)-.001)*sm(.01,.27,abs(v.x));
+ c=mix(c,carve,score*.75);
+ float tow=sm(.31,.004,abs(veins))*shoal(vec2(v.x,w*.21),19.,.043,.87);
+ c=mix(c,carve,tow*(.72+.26*hi));
+ return c;
+}
+// VII. Counterprint. Four slabs of a broken circle, each on its own delay.
+vec3 offsetPrint(vec2 p){
+ float u=br/32.;
+ float am=pound(),cr=hit(2.,1.75);
+ float twist=stepper(1.95,.91);
+ float tension=stepper(2.,6.)-stepper(23.,8.);
+ float phi=.35+.51*sin(u*5.81)+.56*stepper(13.,5.)-.51*stepper(22.,6.);
+ vec2 q=rot(p-vec2(.22-.51*u,.061*sin(u*TAU)),phi);
+ float x=q.x,y=q.y;
+ float dist=length(q);
+ float radius=.325+.132*sin(u*PI)+.025*tr;
+ vec3 c=mix(linen,paper,.91);
+ float split=.12+.1*sin(t*.38)-.13*tension;
+ float d=length(q+vec2(split-.24,.066))-(radius+.016);
+ float wisps=fray(rot(q,-.52)*1.28)*.17+bleed.z*.014;
+ float halo=inky(d+wisps);
+ float stain=sm(-.01,.21,cut+.22*grain.z+.03);
+ c=mix(c,ind,halo);
+ c=mix(c,paper,sm(-.16,.02,d)*stain);
+ // a copper off-register impression on the top sheet
+ float eclipse0=length(q-vec2(.44-.2*u,.12))-.165-.156*tension;
+ float foilr=length(q-vec2(-.34,.25*sin(.28*br)))-.215-.068*twist-.074*am;
+ c=mix(c,foil(p),line(foilr,.0013));
+ float around=sm(.16,.015,abs(eclipse0));
+ float fil=rul(82.*(eclipse0+.002*cut)+.089*br,.135+.04*bleed.y,pix*85.);
+ c=mix(c,Pr,fil*around*sm(.27,-.2,y)*(.52+.46*am));
+ // The displaced bands never cease to remember the same circle.
+ float span=.19;
+ float gap=(.001+.008*tension+.014*hit(2.,2.8)+.005*sw);
+ float ix=floor((y+.045)/span);
+ float rand=h(vec2(ix,28.3));
+ float linepos=cell((y+.045)/span)*span;
+ float grip= .45*sin(.32*br+7.43*rand)+.72*(rand-.5);
+ float amount=.28*cr+.34*tension+.047*am+.067*hit(12.,1.9);
+ float drift=(grip+sign(ix+.01)*.28)*amount;
+ vec2 v=vec2(x+drift,y);
+ float r=length(v);
+ float dam=r-radius;
+ float margin=linepos-gap+grain.y*.002;
+ float edge=max(dam+.014*cut,-margin);
+ float alpha=inky(edge);
+ vec3 ink=K;
+ vec2 a=rot(v,.3+.032*t);
+ float S=length(a+vec2(.17*sin(.19*br),.15*cos(u*TAU)))-.309;
+ float band=sm(-.09,.012,S)*sm(.21,-.03,S);
+ float burin=rul(104.*(S+.024*sin(7.*a.y+.11*br)+.002*cut)+.14*br,.16+.062*grain.z,pix*110.);
+ float rub=sm(-.17,.18,bleed.y*.41+.17*grain.x+cut+.079);
+ ink=mix(ink,ind,band*.68);
+ ink=mix(ink,ice,burin*rub*band*.84);
+ ink=mix(ink,linen,sm(.18,.48,grain.z+.21*cut)*ga(38.*S)*.92);
+ ink=mix(ink,foil(q),line(S,.0011)*sm(.05,-.16,v.x));
+ c=mix(c,ink,alpha);
+ c=mix(c,ink,inky(dam+.009*cut)*sm(.004,-.002,margin)*.08);
+ float lam=sm(.002,.0,abs(y-.19*ix+.045));
+ float hitch=floor((y+.045)/.19);
+ float slice=cell((y+.045)/.19)*.19;
+ c=mix(c,foil(q),line(slice,.00096)*sm(.88,.16,abs(x))*tension);
+ // Foil catches two separate beats as the incisions align.
+ float crosscut=x+.012*sin(13.*y+t)+.13*cos(u*TAU)+.14*sin(3.*y+.58*t);
+ c=mix(c,foil(q),line(crosscut,.00143));
+ float pit=length(vec2(crosscut,y+.19*sin(.237*br)));
+ float rim=.036+.063*am+.016*hi;
+ c=mix(c,mix(K,linen,alpha),inky(pit-rim+.002*cut));
+ c=mix(c,foil(q),line(pit-rim,.0013));
+ c=mix(c,foil(q),ember(vec2(crosscut,y+.19*sin(.237*br)),.006+.008*am));
+ float dust=shoal(rot(q,-.18),24.,.059,1.46)*sm(.17,.01,abs(dam))*(.25+.74*hi);
+ c=mix(c,mix(Pr,paper,alpha),dust);
+ float flicker=sm(.0007+pix,.0002,cell((y+.045)/.028)*.028);
+ c=mix(c,foil(q),flicker*sm(.12,.0,abs(dam))*(.5*sw+.35*cr));
+ return c;
+}
+// VIII. Penumbra. Every stroke of the aureole is a separate angular nib.
+vec3 corona(vec2 p){
+ float u=br/32.;
+ float am=pound();
+ float pulse=tr+.27*low+.43*am;
+ float rise=stepper(17.,11.);
+ float close=stepper(28.15,3.84);
+ float blast=hit(2.,2.3);
+ float split=.42*stepper(1.928,.125)+.58*stepper(2.03,.62);
+ float force=(.75*stepper(2.,7.)+.25*rise)*(1.-close);
+ float surge=sm(0.,1.,rise);
+ vec2 q=p-vec2(-.274+.274*stepper(.14,10.),.036*cos(.21*br)*(1.-rise));
+ q.x+=fold(q,.152*blast+.04*sw);
+ float r=max(length(q),.00001);
+ vec2 unit=q/(.00001+r);
+ float a=atan(q.y,q.x);
+ float R=.368-.219*split+.091*stepper(4.,12.)+.136*rise+.029*pulse+.088*hit(28.,1.7);
+ R=mix(R,.036,close);
+ float d=r-R;
+ float phaseA=.261*br+phase.w;
+ float ray=sin(a*3.+.39*br+1.34*sin(5.*a-t*.3))*.041+sin(a*7.-.17*br)*.024;
+ float rot0=.032*br+.31*sin(.24*br);
+ float corr=.6+.26*cos(a*2.+rot0)+.19*sin(a*3.+rot0*2.4);
+ float bound=d-(.18+.096*am+.113*rise+ray)*corr;
+ float opening=(.91-.4*stepper(.0,1.79))-.74*split;
+ float bg=sm(opening+.02,opening-.03,q.x*.37+sin(q.y*11.)*.043+cut*.24);
+ vec3 c=mix(K,paper,bg);
+ c=mix(c,K,sm(.4,.98,split));
+ float plume=sm(.65,.0,abs(bound+.007))*split;
+ c=mix(c,Pr,plume*(1.-close));
+ float inkwash=sm(.02,-.03,bound+cut*.32)*split;
+ c=mix(c,ind,inkwash*(1.-close)*(.65+.24*grain.y+.24*bleed.z));
+ float eff=sm(.63,.021,abs(d))*(1.-close);
+ float tide=d+.007*cut+.014*ray+.008*sin(7.*a+t*.21);
+ float arcs=rul(tide*81.-.45*br,.12+.073*grain.z,pix*84.);
+ c=mix(c,mix(ice,leaf,rise*.61),arcs*eff*(.35+.42*sm(.0,.58,sin(a*3.+t*.47)))*split);
+ float cloud=sm(.15,.42,grain.y+.26*grain.x+.31*bleed.y+.4*cut);
+ c=mix(c,ice,cloud*ga(bound*9.)*force);
+ // Engraved stipple radiates on several independent curling fields.
+ for(int j=0;j<3;j++){
+  float k=float(j);
+  float n= j==0?157.:(j==1?327.:573.);
+  float ang=a+(.44-.37*k)*d+.093*k*rot0+.51*d*sin(4.*a+.16*br+k)+.076*d*cos(7.*a+2.*t+k);
+  float index=n*(ang/TAU+.5);
+  float rad=floor(index);
+  rad=mod(rad,n);
+  float salt=h(vec2(rad,3.33*k));
+  float bias=h(vec2(rad,k+37.7));
+  float length0=(.096+.29*salt*salt+.086*k+.09*am+.18*rise)*corr*(.76+.24*cos(a*5.+k+.31*t));
+  float lead=.013*bias+k*.011+.004*cut;
+  float w0=.184-.053*k+.14*sat(1.-d/length0)+.069*grain.z;
+  float taper=sm(length0+.002,length0*.18,d);
+  float nib=sm(w0*taper+pix*n/(TAU*r+.1),w0*taper-pix*n/(TAU*r+.1),abs(fract(index)-.5));
+  float show=sm(lead-.001,lead+.003,d)*sm(length0,length0-.008,d);
+  float fade=sm(.21,.66,bias+.14*grain.z+.11*salt);
+  float reg=nib*show*fade;
+  vec3 ink=mix(ice,linen,bias);
+  if(j==1)ink=mix(leaf,foil(q),salt);
+  c=mix(c,ink,reg*(.68+.27*rise)*split*(1.-close));
+ }
+ float charge=ga(d*14.)*(.7+.19*sin(6.*a+.08*br)+.33*am);
+ c+=vec3(.46,.28,.112)*charge*split*(.4+.8*rise)*(1.-close);
+ float border=d+cut*.0055+grain.y*.0013;
+ c=mix(c,K,inky(border));
+ c=mix(c,foil(p),line(border,.0018+.00097*am));
+ c=mix(c,leaf,line(border-.008,.00088)*(.5+.5*unit.y)*split);
+ float shift=.12*(1.-split);
+ float chord=q.x+shift+.028*(1.-rise)*sin(5.*q.y+t*.6);
+ float x0=chord-.152*hit(2.,1.23);
+ float where=r-R*.84;
+ c=mix(c,foil(p),line(x0,.00087)*sm(.3,.04,abs(where))*.68*(1.-close));
+ float core=.008+.007*am+.012*hit(28.,1.9);
+ float k=sm(32.,31.28,br);
+ c=mix(c,leaf,ember(vec2(x0,q.y),core)*k);
+ c=mix(c,linen,shoal(rot(q,.41),24.,.06+.046*rise,1.3)*sm(.34,.0,abs(d-.21))*(.44+hi*.54)*force);
+ c=mix(c,K,sm(31.39,31.97,br));
+ return c;
+}

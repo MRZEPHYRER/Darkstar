@@ -1,0 +1,23 @@
+# Keep the production checkout source-only, even when rendering in place.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/requirements.txt
+!/prepare.py
+!/work/
+/work/**
+!/work/**/
+!/work/**/*.py
+!/work/**/*.glsl
+!/work/**/*.wgsl
+!/work/*.cjs
+
+# Third-party installations and interpreter caches.
+/work/packages/
+/work/.source-check-*/
+/work/**/vendor/
+**/node_modules/
+**/__pycache__/
+**/.venv/
+**/.env*

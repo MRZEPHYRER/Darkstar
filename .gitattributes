@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.glsl linguist-language=GLSL
+*.wgsl linguist-language=WGSL

@@ -1,0 +1,100 @@
+vec3 fragments8(vec3 c,vec2 p,float d){
+ vec2 uv=p*vec2(info.y/info.x,1.)+.5;
+ vec4 ink8=textureLod(sampler2D(etching,smp),uv,0.);
+ if(ink8.a<.001)return c;
+ vec3 data=ink8.rgb/max(.002,ink8.a);
+ float luma=dot(c,vec3(.222,.666,.112));
+ float shadow=sm(.31,.68,luma);
+ vec3 light=mix(linen,deep8,shadow);
+ vec3 blue=mix(mix(ultra,ice,.26),indigo8,shadow);
+ vec3 metal=mix(mix(leaf,linen,.16),mix(au8(p),bronze8,.45),shadow);
+ vec3 color=mix(light,blue,sat(data.g));
+ color=mix(color,metal,sat(data.b));
+ float power=ink8.a*(.84+.14*data.r)*(.793+.177*pulp8());
+ float flake=sm(.613,.281,data.r);
+ color=mix(color,mix(au8(p),linen,.47),flake*.74);
+ power*=1.+.35*flake;
+ float undertow=sm(.03,-.21,d);
+ power*=1.-.71*undertow*(1.-.57*sea8);
+ float hand=sm(.037,.0,min(length(p-left8),length(p-right8)));
+ c=mix(c,color,power);
+ c=mix(c,leaf,hand*ink8.a*.54);
+ return c;
+}
+vec3 mantle8(vec3 c,vec2 p,float d){
+ if(bodyStar<.001)return c;
+ float size=girl8.z;
+ vec2 q=rot(p-girl8.xy,girl8.w-sizes.z);
+ q.y-=.158*size;
+ float breadth=abs(q.x);
+ float x=q.x;
+ float y=q.y;
+ float hem=.497-.13*sin(2.73*x+.133*b8);
+ float cut0=sm(.035,.156,y);
+ float road=pow(max(0.,y)*3.4,1.416);
+ float spread=size*.051+road*hem;
+ float phase0=atan(x,y+.016);
+ float seam=breadth-spread;
+ float coal=torn(seam,.007)*sm(-.006,.023,y);
+ float glow=sm(.08,.002,abs(seam));
+ float salt=sin(6.87*phase0-.131*b8);
+ float room=sm(.171,-.038,d);
+ float spill=sm(.10,.41,breadth)*sm(.12,-.08,d);
+ float g=sm(.06,.47,salt+.68*cut+.06*grain.y);
+ float swell=sm(-.02,.153,y);
+ float outer=d+.028*swell*salt;
+ float strands=relief(seam-.004*b8,58.,.149,1.);
+ float fold0=phase0-.061*sin(y*6.1-.16*b8)+.063*sin(x*3.7+.115*b8);
+ float warp=hatch(fold0,55.,.148,1./max(.181,length(q)));
+ vec3 dress=mix(deep8,cobalt,.094+.32*g+.21*glow);
+ dress=mix(dress,ice,warp*(.25+.35*g));
+ dress=mix(dress,midnight,strands*.31);
+ dress=mix(dress,leaf,line(seam,.00113)*swell);
+ dress=mix(dress,foil(p),hatch(fold0+.017,12.,.024,1./max(.163,length(q)))*swell*.84);
+ float edge=sm(.09,.0,abs(outer));
+ float shadow=sm(.21,.0,abs(y))*sm(.29,.023,breadth);
+ c=mix(c,dress,bodyStar*room*coal*(.79-.47*spill));
+ c=mix(c,leaf,line(outer,.00106)*spill*bodyStar*.76);
+ c=mix(c,ultra,glow*swell*bodyStar*.13);
+ return c;
+}
+vec3 solo8(vec3 c,vec2 p,float d){
+ vec2 q=rot(p-girl8.xy,girl8.w);
+ float size=girl8.z;
+ float k=dot(c,vec3(.21,.72,.07));
+ float dist=length(q-vec2(0.,.26*size));
+ float airy=sm(.731,.219,dist/size);
+ float night=sm(.012,-.014,d+.002*cut);
+ // On the long vowels the arms are the contact points of the whole limb.
+ float inked=night*(1.-bodyStar);
+ vec3 body=mix(deep8,linen,inked);
+ vec3 bg=mix(linen,midnight,inked);
+ vec3 cutout=mix(body,indigo8,.38+.327*inked);
+ float slim=sm(.094,.31,size);
+ float need=mix(sm(.43,.09,k),sm(.52,.86,k),inked);
+ c=mix(c,bg,airy*(.19+.44*need)*(1.-.48*bodyStar));
+ float breath0=span8(28.,31.,36.,45.)+.53*span8(121.,126.,128.,132.);
+ vec2 sub=vec2(.00143+.00184*slim,.00104+.00139*slim);
+ c=impression(c,q+sub,0.,size,midnight,ultra,.79);
+ c=impression(c,q-sub*vec2(.74,1.),0.,size,leaf,leaf,.83);
+ c=impression(c,q,0.,size,body,mix(cobalt,cutout,.65),1.);
+ float left=length(p-left8);
+ float right=length(p-right8);
+ float h0=min(left,right);
+ float bind=bodyStar*.891+.108;
+ c=mix(c,leaf,line(h0-.012,.00109)*bind*(.61+.39*voice8));
+ c=mix(c,leaf,sm(.0068,.0019,h0)*bind);
+ return c;
+}
+vec3 acoustic8(vec3 c,vec2 p,float s,float d){
+ float shade0=sm(-.26,.12,.16*cut+.23*grain.x+.147*sin(s*5.-.219*b8));
+ float q=sm(.5,.042,abs(d));
+ float vane=d+.056*cos(s*2.32-.142*b8);
+ float stitch=relief(vane-.018*b8,73.,.146,1.);
+ float ink0=sm(-.219,.039,d);
+ vec3 field=mix(darkstock(p)*.87,snow(p),ink0);
+ field=mix(field,midnight,q*(.11+.32*shade0));
+ field=mix(field,ice,q*stitch*(.156+.67*shade0));
+ field=mix(field,au8(p),line(vane+.053,.00137)*q*.85);
+ return mix(c,field,lace8*.834);
+}

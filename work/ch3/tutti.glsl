@@ -1,0 +1,105 @@
+// 3. Chorus. A single mould, turned in on itself. The seams describe a missing volume.
+float widen, suspend, recall, unfurl, incline, unbind;
+vec3 block(vec2 p,vec2 q,float side){
+ float z=B-64.;
+ float a=abs(q.x);
+ float y=q.y;
+ float phase0=.27*z+side*.47;
+ float lift=sm(63.95,72.1,B);
+ float grain0=sm(-.18,.26,cut+.22*grain.y+.32*bleed.x);
+ // All folds face the same empty centre. An oblique pressure becomes a perfect register.
+ float cu=.71+.32*sin(z*.137-.29)-.19*suspend-.24*unbind;
+ float bulge=cu*(y+.061+.145*lift)*(y+.061+.145*lift);
+ float swell=.31*lift-.119*suspend+.206*unfurl;
+ float hollow=.077+swell+.044*volume.y-.023*incline;
+ float opening=hollow+bulge+(.29+.23*lift)*y-.48*y*unfurl;
+ float keel=.051*sin(3.18*y+.151*z+side*.38)*lift*(1.-unfurl);
+ float throat=opening+keel;
+ float d=a-throat;
+ float power=sm(.0,.82,abs(y));
+ // Intaglio on a gathered sheet. Folds are arcs of increasing radius, with irregular deckle edges.
+ float flow=.103*sin(2.02*a+3.81*y-.24*z+.14*side)*(.31+.69*lift);
+ float main0=d+.044*cut;
+ float foot=.044*sin(y*9.7-3.4*a+phase0)+.009*side*grain.y;
+ float s=sm(-.1,1.04,d);
+ float warp=d/(1.15-.28*y)+s*(flow+.15*sin(.24*z+side*.48)*y);
+ float wave=sin(3.8*a+1.2*y-.27*z);
+ float v=warp+.019*sin(5.12*a+6.5*y-.17*z)*sm(-.1,.38,d);
+ float v2=v+.018*cut+.0038*grain.z;
+ float id=8.6*v-.074*z-.34*side;
+ float slot=floor(id);
+ float seed=h(vec2(slot+11.53,2.3+side));
+ float edge=fract(id);
+ float scarp=sm(.0,.048,edge)*sm(1.,.06,edge);
+ float shadow=sm(.01,.8,edge);
+ float alpha=.79+.16*sin(z*.15+1.43*slot+.77*y);
+ float opacity=sm(-.174,.108,main0);
+ float paperlit=sm(.0,-.015,main0);
+ float rim=sm(.34,.0,abs(d));
+ float thin=sm(.54,.03,abs(d-.091));
+ float sector=sm(-.05,.031,d)*sm(1.5,.318,a);
+ float stria=hatch(v+.005*cut-.0018*z,107.,.189+.074*grain0,1.46);
+ float scraped=sm(.11,.54,grain.z+.47*bleed.x+.068*foot);
+ float noise0=scurf(p);
+ float smooth0=.41+.52*scarp;
+ vec3 c=mix(linen,ice,sm(-.35,.029,d)*(.42-.41*cut));
+ c=mix(c,graphite(p),opacity);
+ c=mix(c,K,torn(-main0,.034)*.84);
+ c=mix(c,Pr,thin*sm(.0,.033,d));
+ c=mix(c,mix(ice,linen,seed),stria*thin*opacity*(.43+.48*grain0));
+ // Each laundered sliver turns independently, returning light only at its own angle.
+ float order=sm(66.,72.,B)*(1.-unfurl);
+ float glint=sm(-.53,.87,sin(5.08*y+seed*5.41+.26*z-2.81*d))*order;
+ float blade=sm(.89,.06,edge)*sm(.33,.12,abs(y+.42-1.38*seed+.22*sin(.23*z+side)));
+ float cut0=torn((edge-.69*glint-.15)*.17,.023);
+ float edge0=hatch(v-.00861*z-.0395*side,8.6,.019,1.47);
+ float surface=sector*sm(-.028,.12,d)*(.40+.60*alpha);
+ c=mix(c,ice,(.25*scarp+.41*blade+.42*glint*cut0)*surface);
+ c=mix(c,linen,edge0*surface*(.6+.21*grain0));
+ c=mix(c,linen,scraped*thin*surface*.46);
+ c=mix(c,mix(K,ice,paperlit),noise0*rim*.73);
+ float chisel0=hatch(v2+.018*cos(.13*z+5.7*a-3.*y)+.0018*z,62.,.139,1.65);
+ c=mix(c,ind,chisel0*sm(.053,-.03,d)*rim*.55);
+ c=mix(c,foil(p),line(d,.00223));
+ c=mix(c,linen,line(d-.01,.00115));
+ c=mix(c,ice,line(d-.024,.00094)*.78);
+ float foil0=line(warp-.066-.18*swell-.031*sin(.28*z+side),.00148);
+ c=mix(c,foil(p),foil0*sm(.32,.61,grain0));
+ return c;
+}
+vec3 many(vec2 p){
+ float z=B-64.;
+ widen=sm(64.,69.,B);
+ suspend=sm(73.,79.95,B);
+ recall=sm(77.8,80.,B)-sm(80.,82.26,B);
+ unfurl=sm(79.92,86.6,B);
+ incline=sm(87.,93.,B);
+ unbind=sm(91.6,96.,B);
+ float twist=.15*sin(z*.206)*sm(65.,69.,B)*(1.-suspend)-.084*incline;
+ vec2 q=rot(p,twist);
+ float drift=.08*sin(z*.23)*widen*(1.-suspend);
+ q.x+=drift-.12*incline;
+ float side=sign(q.x);
+ vec3 c=block(p,q,side);
+ float factor=sm(65.13,68.04,B);
+ float head=-.097+.091*sm(65.,69.,B)-.059*suspend+.049*unfurl-.017*incline;
+ float k=mix(.037*q.x-.097,head+.282*q.x*q.x*sin(.26*z+.39)-.12*abs(q.x)*unfurl,factor);
+ float u=q.y-k;
+ float d=.015*sin(4.2*q.x+.17*z)*factor;
+ float Au=sm(64.5,68.35,B);
+ float au=mix(p.y-.037*p.x+.097,u+d,Au);
+ float previous=(.037*(-drift)-.097-drift*tan(twist))/max(.88,cos(twist)-.037*sin(twist));
+ vec2 v=q-vec2(.0,mix(previous,head-.015*sin(.17*z)*factor,Au));
+ if(B>79.72)c=presence(c,p,q,v);
+ float broad=sm(-.42,.26,abs(q.x));
+ float speck=shoal(rot(q,.25),17.,.11,.61)+shoal(q,36.,.071,.76)*.83;
+ float light=sm(.20,.53,c.g);
+ c=mix(c,mix(ice,Pr,light),speck*broad*.76);
+ c=twine(c,p,au,.00146,1.);
+ float size=.209-.10*widen+.024*suspend-.045*unfurl;
+ float pass=sm(85.,86.,B)*sm(.54,.30,c.g);
+ 
+ c=signet(c,v,size,-.395+.31*widen+.17*sin(.29*z),mix(K,paper,pass),mix(paper,K,pass),1.,0.);
+ c=mix(c,foil(p),ember(v,.006-.003*unfurl));
+ return c;
+}
